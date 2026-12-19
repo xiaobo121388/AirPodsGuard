@@ -1,0 +1,18 @@
+# Rust build artifacts
+/target/
+
+# Packaged binaries and WebView2 runtime user data
+/dist/
+*.WebView2/
+
+# Logs and debug symbols
+*.log
+*.pdb
+
+# OS files
+Thumbs.db
+Desktop.ini
+
+# Editor directories
+.vscode/
+.idea/

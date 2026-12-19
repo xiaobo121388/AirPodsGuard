@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AirPodsGuard</title>
+<style>
+  :root {
+    --bg-app: #1b1b1d;
+    --bg-sidebar: #161618;
+    --bg-card: #242427;
+    --bg-card-hover: #2c2c30;
+    --bg-input: #1b1b1e;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text-primary: #f5f5f7;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+    --accent: #2ea8ff;
+    --accent-hover: #4bb6ff;
+    --accent-soft: rgba(46, 168, 255, 0.15);
+    --green: #30d158;
+    --green-soft: rgba(48, 209, 88, 0.14);
+    --amber: #ff9f0a;
+    --amber-soft: rgba(255, 159, 10, 0.14);
+    --red: #ff453a;
+    --red-soft: rgba(255, 69, 58, 0.14);
+    --radius-lg: 12px;
+    --radius-md: 8px;
+    --radius-sm: 6px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  body {
+    font-family: "Microsoft YaHei UI", "Segoe UI Variable", "Segoe UI", sans-serif;
+    background: var(--bg-app);
+    color: var(--text-primary);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 196px;
+    flex-shrink: 0;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    padding: 18px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 10px 14px 10px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(145deg, #163052, #0d1d33);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 132, 255, 0.2);
+  }
+
+  .brand-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    color: var(--text-primary);
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    font-size: 13.5px;
+    font-weight: 500;
+    position: relative;
+  }
+
+  .nav-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-primary);
+  }
+
+  .nav-item.active {
+    background: #2c2c30;
+    color: var(--text-primary);
+  }
+
+  .nav-item.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 9px;
+    bottom: 9px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  .nav-item svg {
+    width: 16px;
+    height: 16px;
+    opacity: 0.85;
+    flex-shrink: 0;
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .priv-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-secondary);
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot.green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .dot.amber { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+  .dot.red { background: var(--red); }
+  .dot.blue { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+  .dot.gray { background: #52525b; }
+
+  /* Main Area */
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 28px 28px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .main::-webkit-scrollbar { width: 8px; }
+  .main::-webkit-scrollbar-track { background: transparent; }
+  .main::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 4px;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 4px;
+  }
+  .page-header .btn-row {
+    flex-shrink: 0;
+  }
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+
+  .page-subtitle {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .tab-panel {
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .tab-panel.active {
+    display: flex;
+  }
+
+  /* Elevation Banner */
+  .banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 16px;
+    border-radius: var(--radius-lg);
+    background: var(--amber-soft);
+    border: 1px solid rgba(255, 159, 10, 0.35);
+    color: #ffd599;
+  }
+  .banner.show { display: flex; }
+  .banner-text { font-size: 12.5px; line-height: 1.45; }
+
+  /* Cards */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+  }
+
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Hero AirPods Card */
+  .hero-card {
+    background: linear-gradient(135deg, rgba(46, 168, 255, 0.11), rgba(36, 36, 39, 0.95) 55%);
+    border: 1px solid rgba(46, 168, 255, 0.22);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .hero-icon {
+    width: 62px;
+    height: 62px;
+    border-radius: 16px;
+    background: rgba(14, 28, 48, 0.85);
+    border: 1px solid rgba(46, 168, 255, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .hero-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .hero-name {
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .hero-meta {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .battery-row {
+    margin-top: 10px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .bat-chip {
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .badge.green { background: var(--green-soft); color: var(--green); }
+  .badge.blue { background: var(--accent-soft); color: var(--accent); }
+  .badge.amber { background: var(--amber-soft); color: var(--amber); }
+  .badge.red { background: var(--red-soft); color: var(--red); }
+  .badge.gray { background: rgba(255,255,255,0.08); color: var(--text-secondary); }
+
+  /* Metric Grid */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .feature-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .feature-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .feature-title {
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+
+  .feature-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .metric-box {
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+  }
+
+  .metric-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .metric-label {
+    color: var(--text-secondary);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .metric-val {
+    font-weight: 600;
+    color: var(--text-primary);
+    text-align: right;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .metric-val.highlight { color: var(--accent); }
+  .metric-val.good { color: var(--green); }
+
+  /* Settings Rows */
+  .setting-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .setting-row:first-child { padding-top: 2px; }
+  .setting-row:last-child { border-bottom: none; padding-bottom: 2px; }
+
+  .setting-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .setting-name {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  .setting-hint {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  /* Fluent Toggle Switch */
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 42px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #3f3f46;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    transition: 0.2s;
+  }
+  .slider::before {
+    content: "";
+    position: absolute;
+    height: 14px;
+    width: 14px;
+    left: 3px;
+    bottom: 3px;
+    background: #e4e4e7;
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+  input:checked + .slider {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  input:checked + .slider::before {
+    transform: translateX(20px);
+    background: #ffffff;
+  }
+
+  /* Buttons & Inputs */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    border: 1px solid var(--border-strong);
+    background: #303035;
+    color: var(--text-primary);
+    padding: 7px 14px;
+    border-radius: var(--radius-md);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { background: #3b3b42; }
+  .btn:active { transform: scale(0.98); }
+
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #08121f;
+    font-weight: 600;
+  }
+  .btn.primary:hover { background: var(--accent-hover); }
+
+  .btn.amber {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: #1c1200;
+    font-weight: 600;
+  }
+
+  .btn.danger {
+    background: rgba(255, 69, 58, 0.15);
+    border-color: rgba(255, 69, 58, 0.35);
+    color: #ff6961;
+  }
+  .btn.danger:hover { background: rgba(255, 69, 58, 0.25); }
+
+  .btn.sm {
+    padding: 4px 10px;
+    font-size: 12px;
+    border-radius: var(--radius-sm);
+  }
+
+  select, input[type="text"] {
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-family: inherit;
+    outline: none;
+  }
+  select:focus, input[type="text"]:focus {
+    border-color: var(--accent);
+  }
+
+  /* Device Lists */
+  .device-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .device-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--border);
+  }
+  .device-item.target {
+    border-color: rgba(46, 168, 255, 0.3);
+    background: rgba(46, 168, 255, 0.06);
+  }
+
+  .device-main {
+    min-width: 0;
+    flex: 1;
+  }
+  .device-name {
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .device-tags {
+    margin-top: 4px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  /* Logs */
+  .log-box {
+    background: #141416;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    max-height: 190px;
+    overflow-y: auto;
+    font-family: "Cascadia Mono", "Consolas", monospace;
+    font-size: 11.5px;
+    user-select: text;
+  }
+  .log-line {
+    padding: 2px 0;
+    display: flex;
+    gap: 8px;
+    color: var(--text-secondary);
+  }
+  .log-time { color: var(--text-muted); flex-shrink: 0; }
+  .log-line.ok .log-msg { color: #7ee787; }
+  .log-line.warn .log-msg { color: #ffd599; }
+  .log-line.err .log-msg { color: #ff7b72; }
+  .log-line.info .log-msg { color: #d4d4d8; }
+
+  /* About Card (AirPodsDesktop style) */
+  .about-hero {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+  }
+  .about-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+  .about-links strong { color: var(--accent); font-weight: 600; }
+
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    background: #2b2b30;
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    padding: 10px 16px;
+    border-radius: var(--radius-md);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    font-size: 12.5px;
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 100;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+          <rect x="8" y="12" width="18" height="17" rx="8.5" fill="#2EA8FF"/>
+          <rect x="17" y="24" width="9" height="28" rx="4.5" fill="#2EA8FF"/>
+          <rect x="12" y="18" width="5" height="3" rx="1.5" fill="#0E1C30"/>
+          <rect x="38" y="12" width="18" height="17" rx="8.5" fill="#2EA8FF"/>
+          <rect x="38" y="24" width="9" height="28" rx="4.5" fill="#2EA8FF"/>
+          <rect x="47" y="18" width="5" height="3" rx="1.5" fill="#0E1C30"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">AirPodsGuard</div>
+        <div class="brand-sub">防调音 · 低延迟</div>
+      </div>
+    </div>
+
+    <div class="nav-item active" data-tab="overview" onclick="switchTab('overview')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>总览</span>
+    </div>
+    <div class="nav-item" data-tab="features" onclick="switchTab('features')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+      <span>功能</span>
+    </div>
+    <div class="nav-item" data-tab="devices" onclick="switchTab('devices')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+      <span>设备</span>
+    </div>
+    <div class="nav-item" data-tab="about" onclick="switchTab('about')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span>通用与关于</span>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="priv-pill" id="privPill">
+        <span class="dot gray" id="privDot"></span>
+        <span id="privText">正在检测权限...</span>
+      </div>
+      <button class="btn sm" id="sidebarElevateBtn" style="display:none; justify-content:center;" onclick="postCmd('relaunch_admin')">
+        以管理员身份重启
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- Elevation Notice Banner -->
+    <div class="banner" id="elevationBanner">
+      <div class="banner-text">
+        <strong>需要管理员权限以彻底禁用硬件麦克风/HFP：</strong>当前处于普通用户权限，已自动使用「切换默认麦克风 + 静音」进行回退保护。点击右侧按钮提权重启后，即可彻底禁用 AirPods 麦克风端点与免提协议。
+      </div>
+      <button class="btn amber sm" style="flex-shrink:0" onclick="postCmd('relaunch_admin')">一键提权重启</button>
+    </div>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section class="tab-panel active" id="tab-overview">
+      <div class="page-header">
+        <div>
+          <div class="page-title">保护总览</div>
+          <div class="page-subtitle">自动拦截 AirPods 麦克风防止触发 HFP 掉音质/调音，并保持 A2DP 低延迟活跃</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary sm" onclick="postCmd('apply_now')">立即刷新保护</button>
+          <button class="btn sm" onclick="postCmd('restore_mics')">恢复麦克风</button>
+        </div>
+      </div>
+
+      <!-- Hero Card -->
+      <div class="hero-card">
+        <div class="hero-icon">
+          <svg width="38" height="38" viewBox="0 0 64 64" fill="none">
+            <rect x="8" y="12" width="18" height="17" rx="8.5" fill="#2EA8FF"/>
+            <rect x="17" y="24" width="9" height="28" rx="4.5" fill="#2EA8FF"/>
+            <rect x="12" y="18" width="5" height="3" rx="1.5" fill="#0E1C30"/>
+            <rect x="38" y="12" width="18" height="17" rx="8.5" fill="#2EA8FF"/>
+            <rect x="38" y="24" width="9" height="28" rx="4.5" fill="#2EA8FF"/>
+            <rect x="47" y="18" width="5" height="3" rx="1.5" fill="#0E1C30"/>
+          </svg>
+        </div>
+        <div class="hero-info">
+          <div class="hero-name">
+            <span id="heroDeviceName">正在检测 AirPods...</span>
+            <span class="badge gray" id="heroConnBadge">扫描中</span>
+          </div>
+          <div class="hero-meta" id="heroMeta">
+            <span>等待设备信息...</span>
+          </div>
+          <div class="battery-row" id="batteryRow" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- Core Protection Cards -->
+      <div class="grid-2">
+        <!-- Mic Guard Card -->
+        <div class="feature-card">
+          <div class="feature-top">
+            <div>
+              <div class="feature-title">自动关闭 AirPods 麦克风</div>
+              <div class="feature-desc">阻止程序调用蓝牙免提麦克风，杜绝自动切换单声道/调音</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="ov_auto_disable_mic" onchange="toggleConfig('auto_disable_mic', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="metric-box">
+            <div class="metric-line">
+              <span class="metric-label">保护状态</span>
+              <span class="metric-val" id="ovMicState">--</span>
+            </div>
+            <div class="metric-line">
+              <span class="metric-label">AirPods 麦克风端点</span>
+              <span class="metric-val" id="ovMicEndpoints">--</span>
+            </div>
+            <div class="metric-line">
+              <span class="metric-label">当前默认麦克风</span>
+              <span class="metric-val" id="ovDefaultMic">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Low Latency Card -->
+        <div class="feature-card">
+          <div class="feature-top">
+            <div>
+              <div class="feature-title">音频低延迟模式</div>
+              <div class="feature-desc">WASAPI 最小引擎缓冲周期 + 静音保活流，消除蓝牙唤醒卡顿</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="ov_low_audio_latency" onchange="toggleConfig('low_audio_latency', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="metric-box">
+            <div class="metric-line">
+              <span class="metric-label">运行模式</span>
+              <span class="metric-val highlight" id="ovLatencyMode">--</span>
+            </div>
+            <div class="metric-line">
+              <span class="metric-label">音频引擎周期</span>
+              <span class="metric-val good" id="ovLatencyPeriod">--</span>
+            </div>
+            <div class="metric-line">
+              <span class="metric-label">目标输出设备</span>
+              <span class="metric-val" id="ovLatencyTarget">--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ducking & Active Mic Apps -->
+      <div class="card">
+        <div class="card-title">
+          <span>防系统通话自动降音 & 实时麦克风占用监控</span>
+          <span class="badge blue" id="duckingBadge">检测中</span>
+        </div>
+        <div class="setting-row" style="padding-top:0;">
+          <div class="setting-info">
+            <div class="setting-name">禁止 Windows 检测到通信活动时自动降低音量</div>
+            <div class="setting-hint" id="duckingDesc">将系统通信策略锁定为「不执行任何操作」，防止开麦或语音时背景音被自动调小 80%</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="ov_disable_audio_ducking" onchange="toggleConfig('disable_audio_ducking', this.checked)" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div style="margin-top:10px; font-size:12px; color:var(--text-secondary);">
+          <div style="margin-bottom:6px; font-weight:600; color:var(--text-primary);">当前正在录音 / 占用麦克风的程序：</div>
+          <div id="activeMicApps">当前无应用占用麦克风</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FEATURES -->
+    <section class="tab-panel" id="tab-features">
+      <div class="page-header">
+        <div>
+          <div class="page-title">功能设置</div>
+          <div class="page-subtitle">精细控制麦克风防调音策略与音频低延迟参数，修改后即时生效并自动保存</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">麦克风与免提协议 (HFP) 保护</div>
+        <div class="setting-list">
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">自动关闭 AirPods 麦克风 (核心)</div>
+              <div class="setting-hint">实时监听 Windows 音频端点事件 (IMMNotificationClient)，一旦检测到 AirPods 麦克风上线或被重新启用，立刻自动禁用</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="cfg_auto_disable_mic" onchange="toggleConfig('auto_disable_mic', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">同时禁用 Hands-Free 免提播放端</div>
+              <div class="setting-hint">一并关闭低音质单声道「Hands-Free」输出端点，只保留高音质 A2DP 立体声耳机输出</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="cfg_disable_handsfree_render" onchange="toggleConfig('disable_handsfree_render', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">自动将默认麦克风切换为非蓝牙设备</div>
+              <div class="setting-hint">当 AirPods 被系统设为默认录音设备时，自动切换到电脑内置麦克风或外接 USB 麦克风</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="cfg_auto_switch_default_mic" onchange="toggleConfig('auto_switch_default_mic', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">底层蓝牙免提电话协议 (HFP) 自动禁用</div>
+              <div class="setting-hint">通过 Windows 蓝牙 API (BluetoothSetServiceState) 直接取消 AirPods 的「免提电话」服务（需管理员权限）</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="cfg_auto_disable_bt_hfp" onchange="toggleConfig('auto_disable_bt_hfp', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">禁止 Windows 通话自动降音</div>
+              <div class="setting-hint">自动设置注册表 UserDuckingPreference = 3，避免打开语音/会议软件时系统自动将其他音量压低 80%</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="cfg_disable_audio_ducking" onchange="toggleConfig('disable_audio_ducking', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">音频低延迟引擎 (WASAPI IAudioClient3 + 静音保活)</div>
+        <div class="setting-list">
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">开启音频低延迟模式</div>
+              <div class="setting-hint">结合 AirPodsDesktop 静音保活思路与 REAL/LowAudioLatency 的 IAudioClient3 最小引擎周期，不抢占媒体键、几乎零 CPU 占用</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="cfg_low_audio_latency" onchange="toggleConfig('low_audio_latency', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">低延迟作用范围</div>
+              <div class="setting-hint">「仅 AirPods 连接时」最省电；「跟随当前默认播放设备」可同时优化所有蓝牙/声卡输出</div>
+            </div>
+            <select id="cfg_low_latency_scope" onchange="toggleConfig('low_latency_scope', this.value)">
+              <option value="airpods_only">仅 AirPods 连接时 (推荐)</option>
+              <option value="default_output">跟随当前默认播放设备</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">目标蓝牙耳机匹配关键字</div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <input type="text" id="cfg_keywords" style="flex:1;" placeholder="例如: AirPods, Beats, FreeClip (用英文逗号分隔)" />
+          <button class="btn primary sm" onclick="saveKeywords()">保存关键字</button>
+        </div>
+        <div class="setting-hint" style="margin-top:8px;">所有名称包含以上关键字的蓝牙麦克风/免提设备都会受到自动保护（默认匹配 AirPods 全系列，含 AirPods Max / Pro）。</div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DEVICES -->
+    <section class="tab-panel" id="tab-devices">
+      <div class="page-header">
+        <div>
+          <div class="page-title">设备管理</div>
+          <div class="page-subtitle">实时查看系统录音、播放端点及蓝牙协议状态，支持单个设备手动禁用或恢复</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn sm" onclick="postCmd('refresh')">刷新列表</button>
+          <button class="btn sm" onclick="postCmd('open_sound_panel', {tab:'recording'})">打开系统录音面板</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>录音设备 (麦克风端点)</span>
+          <span class="badge blue" id="captureCount">0</span>
+        </div>
+        <div class="device-list" id="captureList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>播放设备 (扬声器 / 耳机端点)</span>
+          <span class="badge blue" id="renderCount">0</span>
+        </div>
+        <div class="device-list" id="renderList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>已配对的蓝牙音频设备 (HFP 免提协议控制)</span>
+          <span class="badge blue" id="btCount">0</span>
+        </div>
+        <div class="device-list" id="btList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: GENERAL & ABOUT -->
+    <section class="tab-panel" id="tab-about">
+      <div class="page-header">
+        <div>
+          <div class="page-title">通用与关于</div>
+          <div class="page-subtitle">启动选项、运行日志与参考开源项目</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">通用设置</div>
+        <div class="setting-list">
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">开机自动启动</div>
+              <div class="setting-hint">登录 Windows 后自动在后台托盘运行，持续守护 AirPods 音质与低延迟</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="cfg_auto_start" onchange="toggleConfig('auto_start', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">启动时最小化到系统托盘</div>
+              <div class="setting-hint">打开软件时自动隐藏主窗口，静默在右下角系统托盘中保护耳机</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="cfg_start_minimized" onchange="toggleConfig('start_minimized', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">关闭窗口时最小化到系统托盘</div>
+              <div class="setting-hint">点击右上角关闭按钮仅隐藏窗口，保持低延迟引擎与麦克风拦截在后台运行</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="cfg_close_to_tray" onchange="toggleConfig('close_to_tray', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-name">管理员权限</div>
+              <div class="setting-hint" id="aboutAdminHint">正在检测权限...</div>
+            </div>
+            <button class="btn sm" id="aboutElevateBtn" onclick="postCmd('relaunch_admin')">以管理员身份重启</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>实时事件日志</span>
+          <button class="btn sm" onclick="postCmd('reset_defaults')">恢复默认设置</button>
+        </div>
+        <div class="log-box" id="logBox"></div>
+      </div>
+
+      <!-- AirPodsDesktop-style About Card -->
+      <div class="card about-hero">
+        <svg width="64" height="64" viewBox="0 0 64 64" fill="none" style="flex-shrink:0">
+          <rect x="8" y="12" width="18" height="17" rx="8.5" fill="#2EA8FF"/>
+          <rect x="17" y="24" width="9" height="28" rx="4.5" fill="#2EA8FF"/>
+          <rect x="12" y="18" width="5" height="3" rx="1.5" fill="#18181b"/>
+          <rect x="38" y="12" width="18" height="17" rx="8.5" fill="#2EA8FF"/>
+          <rect x="38" y="24" width="9" height="28" rx="4.5" fill="#2EA8FF"/>
+          <rect x="47" y="18" width="5" height="3" rx="1.5" fill="#18181b"/>
+        </svg>
+        <div>
+          <div style="font-size:18px; font-weight:700;">AirPodsGuard <span style="font-size:12.5px; color:var(--accent); font-weight:500;">v1.0.0 (Windows 原生版)</span></div>
+          <div style="color:var(--text-secondary); margin-top:4px; font-size:12.5px;">
+            专为 Windows 10/11 打造的轻量原生 AirPods 音质守护与低延迟工具（Rust + WASAPI + WebView2，单文件无依赖）。
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">参考的 GitHub 开源项目与技术实现</div>
+        <ul class="about-links">
+          <li>• <strong>SpriteOvO / AirPodsDesktop</strong> — 音频低延迟静音保活架构、Apple Continuity BLE 电量广播解析与界面风格参考</li>
+          <li>• <strong>Avazbek22 / StereoKeeper</strong> — Windows 蓝牙 HFP 掉音质防护理念与实时麦克风占用进程追踪</li>
+          <li>• <strong>spddl / LowAudioLatency & miniant-git / REAL</strong> — WASAPI <code>IAudioClient3::InitializeSharedAudioStream</code> 最小引擎缓冲周期技术</li>
+          <li>• <strong>tartakynov / audioswitch & IPolicyConfig</strong> — Windows Core Audio 端点可见性禁用 (<code>SetEndpointVisibility</code>) 与默认设备切换</li>
+          <li>• <strong>t4t5 / podpower</strong> — Apple 0x004C BLE 邻近配对包解析算法</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  let currentState = null;
+  let toastTimer = null;
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.nav-item').forEach(el => {
+      el.classList.toggle('active', el.dataset.tab === tab);
+    });
+    document.querySelectorAll('.tab-panel').forEach(el => {
+      el.classList.toggle('active', el.id === 'tab-' + tab);
+    });
+  }
+
+  function postCmd(cmd, payload = {}) {
+    if (window.ipc && window.ipc.postMessage) {
+      window.ipc.postMessage(JSON.stringify({ cmd, ...payload }));
+    }
+  }
+
+  function toggleConfig(key, value) {
+    postCmd('update_config', { key, value });
+  }
+
+  function saveKeywords() {
+    const raw = document.getElementById('cfg_keywords').value;
+    const keywords = raw.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+    if (keywords.length === 0) {
+      showToast('请至少填写一个匹配关键字');
+      return;
+    }
+    postCmd('update_config', { key: 'target_keywords', value: keywords });
+    showToast('已更新设备匹配关键字');
+  }
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function stateBadge(state) {
+    if (state === 'active') return '<span class="badge green">已连接/启用</span>';
+    if (state === 'disabled') return '<span class="badge red">已禁用</span>';
+    if (state === 'unplugged') return '<span class="badge gray">未连接</span>';
+    return '<span class="badge gray">' + esc(state) + '</span>';
+  }
+
+  window.__receiveState = function(state) {
+    currentState = state;
+    const cfg = state.config;
+    const ll = state.low_latency;
+
+    // Privilege indicators
+    const privDot = document.getElementById('privDot');
+    const privText = document.getElementById('privText');
+    const sbElev = document.getElementById('sidebarElevateBtn');
+    const aboutHint = document.getElementById('aboutAdminHint');
+    const aboutBtn = document.getElementById('aboutElevateBtn');
+
+    if (state.is_elevated) {
+      privDot.className = 'dot green';
+      privText.textContent = '管理员权限 (完整模式)';
+      sbElev.style.display = 'none';
+      aboutHint.textContent = '当前正以管理员权限运行，拥有完整的音频端点与蓝牙 HFP 底层控制能力';
+      aboutBtn.style.display = 'none';
+    } else {
+      privDot.className = state.needs_elevation ? 'dot amber' : 'dot blue';
+      privText.textContent = state.needs_elevation ? '建议提权 (受限)' : '标准用户权限';
+      sbElev.style.display = 'inline-flex';
+      aboutHint.textContent = '当前以标准用户运行；若系统禁止直接关闭音频端点或蓝牙 HFP 服务，可一键提权重启';
+      aboutBtn.style.display = 'inline-flex';
+    }
+
+    document.getElementById('elevationBanner').classList.toggle('show', !state.is_elevated && state.needs_elevation);
+
+    // Sync checkboxes & inputs
+    const bindChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = !!val; };
+    bindChk('ov_auto_disable_mic', cfg.auto_disable_mic);
+    bindChk('ov_low_audio_latency', cfg.low_audio_latency);
+    bindChk('ov_disable_audio_ducking', cfg.disable_audio_ducking);
+    bindChk('cfg_auto_disable_mic', cfg.auto_disable_mic);
+    bindChk('cfg_disable_handsfree_render', cfg.disable_handsfree_render);
+    bindChk('cfg_auto_switch_default_mic', cfg.auto_switch_default_mic);
+    bindChk('cfg_auto_disable_bt_hfp', cfg.auto_disable_bt_hfp);
+    bindChk('cfg_disable_audio_ducking', cfg.disable_audio_ducking);
+    bindChk('cfg_low_audio_latency', cfg.low_audio_latency);
+    bindChk('cfg_auto_start', cfg.auto_start);
+    bindChk('cfg_start_minimized', cfg.start_minimized);
+    bindChk('cfg_close_to_tray', cfg.close_to_tray);
+
+    const scopeSel = document.getElementById('cfg_low_latency_scope');
+    if (scopeSel && scopeSel.value !== cfg.low_latency_scope) {
+      scopeSel.value = cfg.low_latency_scope;
+    }
+
+    const kwInput = document.getElementById('cfg_keywords');
+    if (kwInput && document.activeElement !== kwInput) {
+      kwInput.value = (cfg.target_keywords || []).join(', ');
+    }
+
+    // Hero AirPods Status
+    const targetBt = (state.bluetooth_devices || []).find(d => d.is_target);
+    const activeTargetRender = (state.endpoints || []).find(e => e.flow === 'render' && e.is_target && !e.is_handsfree && e.state === 'active');
+    const targetMics = (state.endpoints || []).filter(e => e.flow === 'capture' && e.is_target);
+    const disabledTargetMics = targetMics.filter(e => e.state === 'disabled');
+    const activeTargetMics = targetMics.filter(e => e.state === 'active');
+
+    const heroName = document.getElementById('heroDeviceName');
+    const heroBadge = document.getElementById('heroConnBadge');
+    const heroMeta = document.getElementById('heroMeta');
+
+    if (activeTargetRender || (targetBt && targetBt.connected)) {
+      heroName.textContent = (targetBt && targetBt.name) || (activeTargetRender && activeTargetRender.name) || 'AirPods';
+      heroBadge.className = 'badge green';
+      heroBadge.textContent = '已连接 · A2DP 立体声';
+      const parts = [];
+      if (targetBt) parts.push('MAC: ' + targetBt.address);
+      if (activeTargetRender) parts.push('播放端点: ' + activeTargetRender.name);
+      if (targetBt) parts.push('蓝牙 HFP 服务: ' + (targetBt.hfp_enabled ? '已安装' : '已关闭'));
+      heroMeta.innerHTML = parts.map(p => '<span>' + esc(p) + '</span>').join('');
+    } else if (targetBt) {
+      heroName.textContent = targetBt.name;
+      heroBadge.className = 'badge gray';
+      heroBadge.textContent = '已配对 · 未连接';
+      heroMeta.innerHTML = '<span>MAC: ' + esc(targetBt.address) + '</span><span>连接耳机后将自动触发保护与低延迟</span>';
+    } else {
+      heroName.textContent = '未检测到已配对的 AirPods';
+      heroBadge.className = 'badge amber';
+      heroBadge.textContent = '等待连接';
+      heroMeta.innerHTML = '<span>可在「功能」页自定义其他蓝牙耳机关键字</span>';
+    }
+
+    // BLE Battery
+    const batRow = document.getElementById('batteryRow');
+    if (state.ble_battery) {
+      const b = state.ble_battery;
+      const chips = [];
+      if (b.is_headset_single) {
+        if (b.left !== null) chips.push(`🎧 ${esc(b.model)}: <strong>${b.left}%</strong>${b.left_charging ? ' ⚡' : ''}`);
+      } else {
+        if (b.left !== null) chips.push(`左耳 L: <strong>${b.left}%</strong>${b.left_charging ? ' ⚡' : ''}`);
+        if (b.right !== null) chips.push(`右耳 R: <strong>${b.right}%</strong>${b.right_charging ? ' ⚡' : ''}`);
+        if (b.case_bat !== null) chips.push(`充电盒: <strong>${b.case_bat}%</strong>${b.case_charging ? ' ⚡' : ''}`);
+      }
+      if (chips.length > 0) {
+        batRow.style.display = 'flex';
+        batRow.innerHTML = chips.map(c => `<div class="bat-chip">${c}</div>`).join('');
+      } else {
+        batRow.style.display = 'none';
+      }
+    } else {
+      batRow.style.display = 'none';
+    }
+
+    // Mic Guard Overview Metrics
+    const ovMicState = document.getElementById('ovMicState');
+    if (!cfg.auto_disable_mic) {
+      ovMicState.textContent = '已关闭保护';
+      ovMicState.className = 'metric-val';
+    } else if (activeTargetMics.length === 0 && targetMics.length > 0) {
+      ovMicState.textContent = '已拦截 · 麦克风完全关闭';
+      ovMicState.className = 'metric-val good';
+    } else if (activeTargetMics.length > 0) {
+      ovMicState.textContent = state.needs_elevation ? '已静音回退 (提权可彻底禁用)' : '正在拦截...';
+      ovMicState.className = 'metric-val highlight';
+    } else {
+      ovMicState.textContent = '守护中 (实时监听)';
+      ovMicState.className = 'metric-val good';
+    }
+
+    document.getElementById('ovMicEndpoints').textContent =
+      targetMics.length > 0
+        ? `已禁用 ${disabledTargetMics.length} / 共 ${targetMics.length} 个`
+        : '暂无 AirPods 录音端点';
+
+    const defMic = (state.endpoints || []).find(e => e.flow === 'capture' && e.is_default);
+    document.getElementById('ovDefaultMic').textContent = defMic ? defMic.name : '无默认麦克风';
+
+    // Low Latency Overview Metrics
+    document.getElementById('ovLatencyMode').textContent = ll.mode || '--';
+    if (ll.active && ll.current_period_ms > 0) {
+      const reduced = ll.default_period_ms > ll.current_period_ms + 0.05;
+      document.getElementById('ovLatencyPeriod').textContent = reduced
+        ? `${ll.default_period_ms.toFixed(2)} ms → ${ll.current_period_ms.toFixed(2)} ms (${ll.sample_rate} Hz)`
+        : `${ll.current_period_ms.toFixed(2)} ms · 已锁定保活 (${ll.sample_rate} Hz)`;
+    } else {
+      document.getElementById('ovLatencyPeriod').textContent = ll.enabled ? '等待音频通道就绪' : '未启用';
+    }
+    document.getElementById('ovLatencyTarget').textContent = ll.target_device_name || '未绑定设备';
+
+    // Ducking status
+    const duckBadge = document.getElementById('duckingBadge');
+    const duckVal = state.ducking_value;
+    duckBadge.textContent = duckVal === 3 ? '已防降音' : '系统默认降音';
+    duckBadge.className = duckVal === 3 ? 'badge green' : 'badge amber';
+    document.getElementById('duckingDesc').textContent = '当前 Windows 通信策略：' + state.ducking_label;
+
+    // Active Mic Sessions
+    const appsEl = document.getElementById('activeMicApps');
+    const sessions = state.active_mic_sessions || [];
+    if (sessions.length === 0) {
+      appsEl.innerHTML = '<span style="color:var(--text-muted)">当前无程序正在使用麦克风</span>';
+    } else {
+      appsEl.innerHTML = sessions.map(s =>
+        `<span class="badge ${s.is_target_mic ? 'red' : 'gray'}" style="margin-right:6px; margin-bottom:4px;">🎙 ${esc(s.process_name)} → ${esc(s.endpoint_name)}</span>`
+      ).join('');
+    }
+
+    // Devices Tab: Capture & Render
+    const captures = (state.endpoints || []).filter(e => e.flow === 'capture');
+    const renders = (state.endpoints || []).filter(e => e.flow === 'render');
+    document.getElementById('captureCount').textContent = captures.length;
+    document.getElementById('renderCount').textContent = renders.length;
+
+    const renderEndpointRow = (ep) => {
+      const isDisabled = ep.state === 'disabled';
+      const actionBtn = isDisabled
+        ? `<button class="btn sm" onclick="postCmd('set_endpoint', {id:${JSON.stringify(ep.id)}, enabled:true})">启用</button>`
+        : `<button class="btn danger sm" onclick="postCmd('set_endpoint', {id:${JSON.stringify(ep.id)}, enabled:false})">禁用</button>`;
+
+      return `
+        <div class="device-item ${ep.is_target ? 'target' : ''}">
+          <div class="device-main">
+            <div class="device-name">${esc(ep.name)}</div>
+            <div class="device-tags">
+              ${stateBadge(ep.state)}
+              ${ep.is_default ? '<span class="badge blue">系统默认</span>' : ''}
+              ${ep.is_target ? '<span class="badge blue">目标耳机</span>' : ''}
+              ${ep.is_handsfree ? '<span class="badge amber">免提 / HFP</span>' : ''}
+              ${ep.is_muted === true ? '<span class="badge amber">已静音</span>' : ''}
+            </div>
+          </div>
+          ${actionBtn}
+        </div>
+      `;
+    };
+
+    document.getElementById('captureList').innerHTML = captures.length
+      ? captures.map(renderEndpointRow).join('')
+      : '<div style="color:var(--text-muted); padding:6px 0;">未找到录音设备</div>';
+
+    document.getElementById('renderList').innerHTML = renders.length
+      ? renders.map(renderEndpointRow).join('')
+      : '<div style="color:var(--text-muted); padding:6px 0;">未找到播放设备</div>';
+
+    // Bluetooth devices
+    const bts = state.bluetooth_devices || [];
+    document.getElementById('btCount').textContent = bts.length;
+    document.getElementById('btList').innerHTML = bts.length
+      ? bts.map(d => `
+          <div class="device-item ${d.is_target ? 'target' : ''}">
+            <div class="device-main">
+              <div class="device-name">${esc(d.name)} <span style="font-weight:400; color:var(--text-muted); font-size:11.5px;">(${esc(d.address)})</span></div>
+              <div class="device-tags">
+                ${d.connected ? '<span class="badge green">已连接</span>' : '<span class="badge gray">未连接</span>'}
+                ${d.has_a2dp ? '<span class="badge blue">A2DP 立体声</span>' : ''}
+                ${d.hfp_enabled ? '<span class="badge amber">HFP 免提已开启</span>' : '<span class="badge green">HFP 免提已关闭</span>'}
+              </div>
+            </div>
+            ${d.hfp_enabled
+              ? `<button class="btn danger sm" onclick="postCmd('set_bt_hfp', {address:${d.address_u64}, enabled:false, name:${JSON.stringify(d.name)}})">禁用 HFP</button>`
+              : `<button class="btn sm" onclick="postCmd('set_bt_hfp', {address:${d.address_u64}, enabled:true, name:${JSON.stringify(d.name)}})">恢复 HFP</button>`
+            }
+          </div>
+        `).join('')
+      : '<div style="color:var(--text-muted); padding:6px 0;">未发现已配对的蓝牙音频设备</div>';
+
+    // Logs
+    const logBox = document.getElementById('logBox');
+    logBox.innerHTML = (state.logs || []).map(l =>
+      `<div class="log-line ${esc(l.level)}"><span class="log-time">[${esc(l.time)}]</span><span class="log-msg">${esc(l.message)}</span></div>`
+    ).join('');
+  };
+
+  window.__notify = function(msg) {
+    showToast(msg);
+  };
+
+  // Request initial state on load
+  window.addEventListener('DOMContentLoaded', () => {
+    postCmd('refresh');
+  });
+</script>
+</body>
+</html>

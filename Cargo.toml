@@ -1,0 +1,57 @@
+[package]
+name = "airpods-guard"
+version = "1.0.0"
+edition = "2021"
+description = "Windows AirPods 麦克风自动防调音关闭与音频低延迟助手"
+license = "MIT"
+repository = "https://github.com/xiaobo121388/AirPodsGuard"
+
+[[bin]]
+name = "AirPodsGuard"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = "0.4"
+tao = "0.30"
+wry = "0.47"
+tray-icon = "0.19"
+windows-core = "0.58"
+
+[dependencies.windows]
+version = "0.58"
+features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Threading",
+    "Win32_System_Console",
+    "Win32_System_Registry",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Variant",
+    "Win32_Media_Audio",
+    "Win32_Media_Audio_Endpoints",
+    "Win32_Media_KernelStreaming",
+    "Win32_Media_Multimedia",
+    "Win32_Devices_FunctionDiscovery",
+    "Win32_Devices_Bluetooth",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_PropertiesSystem",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_Graphics_Dwm",
+    "Win32_Security",
+    "Devices_Bluetooth_Advertisement",
+    "Storage_Streams",
+    "Foundation",
+    "Foundation_Collections",
+]
+
+[build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = "symbols"
